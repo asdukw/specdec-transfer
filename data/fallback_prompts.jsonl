@@ -1,0 +1,160 @@
+{"domain": "code", "text": "Write a Python function `sum_even_numbers` that returns the sum of all even integers in a list. Include a docstring and return the result."}
+{"domain": "code", "text": "Write a Python function `count_vowels` that counts the vowels in a string, case-insensitively. Include a docstring and return the result."}
+{"domain": "code", "text": "Write a Python function `reverse_words` that reverses the order of words in a sentence. Include a docstring and return the result."}
+{"domain": "code", "text": "Write a Python function `merge_intervals` that merges overlapping closed intervals. Include a docstring and return the result."}
+{"domain": "code", "text": "Write a Python function `is_palindrome` that checks whether a string is a palindrome ignoring punctuation and case. Include a docstring and return the result."}
+{"domain": "code", "text": "Write a Python function `binary_search` that returns the index of a target in a sorted list, or -1. Include a docstring and return the result."}
+{"domain": "code", "text": "Write a Python function `flatten` that flattens one level of nesting in a list. Include a docstring and return the result."}
+{"domain": "code", "text": "Write a Python function `chunk` that splits a list into consecutive chunks of size n. Include a docstring and return the result."}
+{"domain": "code", "text": "Write a Python function `most_common` that returns the most common element in a list. Include a docstring and return the result."}
+{"domain": "code", "text": "Write a Python function `dedupe` that removes duplicates from a list while preserving order. Include a docstring and return the result."}
+{"domain": "code", "text": "Write a Python function `word_frequency` that counts word frequencies in a string. Include a docstring and return the result."}
+{"domain": "code", "text": "Write a Python function `caesar` that applies a Caesar shift to a string. Include a docstring and return the result."}
+{"domain": "code", "text": "Write a Python function `is_anagram` that checks whether two strings are anagrams. Include a docstring and return the result."}
+{"domain": "code", "text": "Write a Python function `gcd` that computes the greatest common divisor of two integers. Include a docstring and return the result."}
+{"domain": "code", "text": "Write a Python function `lcm` that computes the least common multiple of two integers. Include a docstring and return the result."}
+{"domain": "code", "text": "Write a Python function `prime_factors` that returns the prime factors of a positive integer. Include a docstring and return the result."}
+{"domain": "code", "text": "Write a Python function `transpose` that transposes a rectangular matrix. Include a docstring and return the result."}
+{"domain": "code", "text": "Write a Python function `matrix_multiply` that multiplies two compatible matrices. Include a docstring and return the result."}
+{"domain": "code", "text": "Write a Python function `run_length_encode` that run-length encodes a string. Include a docstring and return the result."}
+{"domain": "code", "text": "Write a Python function `run_length_decode` that decodes a run-length encoded string. Include a docstring and return the result."}
+{"domain": "code", "text": "Write a Python function `fibonacci` that returns the first n Fibonacci numbers. Include a docstring and return the result."}
+{"domain": "code", "text": "Write a Python function `factorial` that returns n factorial for a non-negative integer. Include a docstring and return the result."}
+{"domain": "code", "text": "Write a Python function `is_prime` that checks whether an integer is prime. Include a docstring and return the result."}
+{"domain": "code", "text": "Write a Python function `longest_common_prefix` that returns the longest common prefix of a list of strings. Include a docstring and return the result."}
+{"domain": "code", "text": "Write a Python function `group_anagrams` that groups strings that are anagrams of each other. Include a docstring and return the result."}
+{"domain": "code", "text": "Write a Python function `two_sum` that returns indices of two numbers that add up to a target. Include a docstring and return the result."}
+{"domain": "code", "text": "Write a Python function `max_subarray` that returns the maximum subarray sum. Include a docstring and return the result."}
+{"domain": "code", "text": "Write a Python function `rotate_list` that rotates a list right by k positions. Include a docstring and return the result."}
+{"domain": "code", "text": "Write a Python function `parse_csv_line` that parses a CSV line with quoted fields. Include a docstring and return the result."}
+{"domain": "code", "text": "Write a Python function `top_k` that returns the k largest elements in descending order. Include a docstring and return the result."}
+{"domain": "code", "text": "Write a Python function `is_balanced` that checks whether brackets in a string are balanced. Include a docstring and return the result."}
+{"domain": "code", "text": "Write a Python function `decimal_to_binary` that converts a non-negative integer to a binary string. Include a docstring and return the result."}
+{"domain": "code", "text": "Write a Python function `binary_to_decimal` that converts a binary string to an integer. Include a docstring and return the result."}
+{"domain": "code", "text": "Write a Python function `sort_by_key` that sorts a list of dictionaries by a given key. Include a docstring and return the result."}
+{"domain": "code", "text": "Write a Python function `validate_email` that performs a simple email format check. Include a docstring and return the result."}
+{"domain": "code", "text": "Write a Python function `slugify` that converts a title to a URL slug. Include a docstring and return the result."}
+{"domain": "code", "text": "Write a Python function `levenshtein` that computes the edit distance between two strings. Include a docstring and return the result."}
+{"domain": "code", "text": "Write a Python function `knapsack` that solves the 0/1 knapsack problem. Include a docstring and return the result."}
+{"domain": "code", "text": "Write a Python function `dijkstra` that returns shortest distances from a source in a weighted graph. Include a docstring and return the result."}
+{"domain": "code", "text": "Write a Python function `lru_cache` that implements a fixed-capacity LRU cache. Include a docstring and return the result."}
+{"domain": "math", "text": "A shop sells notebooks for $3 each and pens for $2 each. Maya buys 2 notebooks and 3 pens. How much does she pay in total?"}
+{"domain": "math", "text": "A train travels 4 km per hour for 3 hours, then 3 km per hour for 4 hours. How far does it travel?"}
+{"domain": "math", "text": "A tank holds 5 litres. It is 20% full. How many more litres are needed to fill it?"}
+{"domain": "math", "text": "A rectangle has length 6 cm and width 5 cm. What is its area and perimeter?"}
+{"domain": "math", "text": "A worker earns $7 per day and works 6 days. After spending $6, how much is left?"}
+{"domain": "math", "text": "A class has 7 students. 35% walk to school. How many students do not walk?"}
+{"domain": "math", "text": "A recipe uses 9 grams of flour for 8 servings. How much flour is needed for 9 servings?"}
+{"domain": "math", "text": "A car uses 10 litres of fuel per 100 km. How much fuel does a 99 km trip use?"}
+{"domain": "math", "text": "A sum of money grows by 50% each year. If it starts at $11, what is it after 2 years?"}
+{"domain": "math", "text": "A bag has 12 red and 11 blue balls. What is the probability of drawing a red ball?"}
+{"domain": "math", "text": "A cyclist rides 13 km in 3 hours. What is the average speed?"}
+{"domain": "math", "text": "A product costs $14. It is discounted by 65%. What is the sale price?"}
+{"domain": "math", "text": "A farmer has 15 apples and sells 70% of them. How many apples remain?"}
+{"domain": "math", "text": "A pipe fills a tank at 16 litres per minute. How long does it take to fill 4 litres?"}
+{"domain": "math", "text": "A sequence starts at 17 and increases by 5 each term. What is the 10th term?"}
+{"domain": "math", "text": "A triangle has base 18 cm and height 6 cm. What is its area?"}
+{"domain": "math", "text": "A student scores 19, 7, and 8 on three tests. What is the average score?"}
+{"domain": "math", "text": "A hotel has 10 rooms and 25% are occupied. How many rooms are free?"}
+{"domain": "math", "text": "A phone plan costs $4 per month plus $9 per GB. How much does 2 GB cost?"}
+{"domain": "math", "text": "A pool is 5 m long and 10 m wide. How many square metres of tiles are needed?"}
+{"domain": "math", "text": "A baker makes 4 cookies and packs them in boxes of 9. How many full boxes?"}
+{"domain": "math", "text": "A bus travels 7 km in 5 minutes. How far in 3 minutes at the same speed?"}
+{"domain": "math", "text": "A savings account earns 50% simple interest per year. How much interest on $8 after 3 years?"}
+{"domain": "math", "text": "A garden is 9 m by 3 m. A path of width 9 m runs around it. What is the path area?"}
+{"domain": "math", "text": "A team wins 10 of its first 8 games. How many of the next 6 games must it win to reach 60%?"}
+{"domain": "math", "text": "A jar contains 11 marbles. 5 are removed, then 5 are added. How many remain?"}
+{"domain": "math", "text": "A printer prints 12 pages per minute. How long for 10 pages?"}
+{"domain": "math", "text": "A water tank loses 75% of its 13 litres per day. How much remains after 2 days?"}
+{"domain": "math", "text": "A taxi charges $14 plus $8 per km. What is the fare for 3 km?"}
+{"domain": "math", "text": "A library has 15 fiction and 9 non-fiction books. What fraction are fiction?"}
+{"domain": "math", "text": "A runner completes 5 laps of a 16 m track. How many kilometres?"}
+{"domain": "math", "text": "A mixture is 25% sugar. How much sugar in 17 grams?"}
+{"domain": "math", "text": "A room is 18 m long, 12 m wide, and 6 m high. What is its volume?"}
+{"domain": "math", "text": "A shirt costs $19. A second shirt is 35% off. What is the total?"}
+{"domain": "math", "text": "A train has 9 carriages with 9 seats each. How many seats?"}
+{"domain": "math", "text": "A student reads 4 pages per day. How many days for a 10-page book?"}
+{"domain": "math", "text": "A pond has 5 fish. 50% are removed. How many remain?"}
+{"domain": "math", "text": "A company's revenue is $6, costs are $6. What is the profit margin?"}
+{"domain": "math", "text": "A recipe needs 7 cups of milk for 4 pancakes. How much for 6 pancakes?"}
+{"domain": "math", "text": "A clock gains 8 seconds per hour. How much does it gain in 5 days?"}
+{"domain": "chat", "text": "Explain the difference between a process and a thread to a first-year student."}
+{"domain": "chat", "text": "What should I look for when choosing a used laptop for programming?"}
+{"domain": "chat", "text": "Give me a three-day plan to learn the basics of SQL."}
+{"domain": "chat", "text": "Why does my Wi-Fi slow down when many devices are connected?"}
+{"domain": "chat", "text": "Compare renting and buying a bicycle in a small city."}
+{"domain": "chat", "text": "How can I make a weekly meal plan without spending too much time cooking?"}
+{"domain": "chat", "text": "What is a reasonable way to start running if I have never run before?"}
+{"domain": "chat", "text": "Explain why the sky is blue without using equations."}
+{"domain": "chat", "text": "What are the trade-offs between a monorepo and many small repositories?"}
+{"domain": "chat", "text": "How do I politely decline a meeting invitation?"}
+{"domain": "chat", "text": "What makes a good research poster?"}
+{"domain": "chat", "text": "How can I tell whether a news article is reliable?"}
+{"domain": "chat", "text": "Explain the difference between latency and throughput with a simple example."}
+{"domain": "chat", "text": "What should a student do in the first week of an internship?"}
+{"domain": "chat", "text": "How do noise-cancelling headphones work?"}
+{"domain": "chat", "text": "Give me a checklist for moving to a new apartment."}
+{"domain": "chat", "text": "Why do some programming languages feel faster than others?"}
+{"domain": "chat", "text": "How can I improve my sleep schedule without medication?"}
+{"domain": "chat", "text": "What is the difference between a stock and a bond?"}
+{"domain": "chat", "text": "How should I prepare for a technical interview in two weeks?"}
+{"domain": "chat", "text": "Explain the idea of a cache to someone who is not a programmer."}
+{"domain": "chat", "text": "What are the pros and cons of learning Go before Rust?"}
+{"domain": "chat", "text": "How can I keep my desk organized when I have too many cables?"}
+{"domain": "chat", "text": "What is a good way to ask for feedback on a project?"}
+{"domain": "chat", "text": "Explain why recycling rules differ between cities."}
+{"domain": "chat", "text": "How do I choose between two job offers?"}
+{"domain": "chat", "text": "What is the difference between machine learning and statistics?"}
+{"domain": "chat", "text": "How can a small team run effective code reviews?"}
+{"domain": "chat", "text": "What should I pack for a week-long hiking trip?"}
+{"domain": "chat", "text": "Explain how a refrigerator keeps food cold."}
+{"domain": "chat", "text": "How can I stop procrastinating on a long writing task?"}
+{"domain": "chat", "text": "What are the main causes of traffic congestion in cities?"}
+{"domain": "chat", "text": "How do I write a good README for an open-source project?"}
+{"domain": "chat", "text": "What is the difference between a virus and a bacterium?"}
+{"domain": "chat", "text": "How can I make my apartment quieter?"}
+{"domain": "chat", "text": "Why do some songs get stuck in your head?"}
+{"domain": "chat", "text": "What is a reasonable budget for a first apartment?"}
+{"domain": "chat", "text": "How do I explain a technical idea to a non-technical manager?"}
+{"domain": "chat", "text": "What are the benefits of journaling?"}
+{"domain": "chat", "text": "How can I decide whether to rewrite or refactor legacy code?"}
+{"domain": "writing", "text": "A student finds a door in the library that was not there yesterday."}
+{"domain": "writing", "text": "Write a scene set in a night market during a power cut."}
+{"domain": "writing", "text": "A robot writes letters for people who cannot find the right words."}
+{"domain": "writing", "text": "Two strangers miss the last train and decide to walk home together."}
+{"domain": "writing", "text": "A city where everyone can hear one honest thought per day."}
+{"domain": "writing", "text": "An old camera produces photographs of events that have not happened yet."}
+{"domain": "writing", "text": "A chef opens a restaurant that only serves food from childhood memories."}
+{"domain": "writing", "text": "A detective investigates a crime that has not been committed."}
+{"domain": "writing", "text": "A lighthouse keeper receives a message in a bottle addressed to her."}
+{"domain": "writing", "text": "A group of friends reunite after ten years and realize they remember the same day differently."}
+{"domain": "writing", "text": "Write a story that begins with a power outage and ends with a confession."}
+{"domain": "writing", "text": "A bookstore rearranges itself every night."}
+{"domain": "writing", "text": "A traveler arrives in a town where no one sleeps."}
+{"domain": "writing", "text": "A scientist discovers that her dreams are someone else's memories."}
+{"domain": "writing", "text": "A child builds a machine that translates the language of plants."}
+{"domain": "writing", "text": "Two rival chess players are trapped in an elevator."}
+{"domain": "writing", "text": "A letter arrives fifty years after it was sent."}
+{"domain": "writing", "text": "A musician can only play songs that nobody has heard before."}
+{"domain": "writing", "text": "A city council votes to remove all the clocks."}
+{"domain": "writing", "text": "A gardener grows a plant that repeats conversations it overhears."}
+{"domain": "writing", "text": "Write a scene about saying goodbye at an airport."}
+{"domain": "writing", "text": "A student discovers a secret room behind a vending machine."}
+{"domain": "writing", "text": "A couple adopts a dog that remembers its previous owner."}
+{"domain": "writing", "text": "A programmer finds a bug that only appears when someone lies."}
+{"domain": "writing", "text": "A teacher receives an anonymous note every Monday."}
+{"domain": "writing", "text": "A village celebrates a holiday that no one can explain."}
+{"domain": "writing", "text": "A painter loses the ability to see color but becomes famous."}
+{"domain": "writing", "text": "A train passenger realizes everyone else is reading the same book."}
+{"domain": "writing", "text": "A librarian finds a book that describes the reader's future."}
+{"domain": "writing", "text": "A family inherits a house that is smaller on the inside."}
+{"domain": "writing", "text": "A journalist interviews a person who claims to be from the future."}
+{"domain": "writing", "text": "A student wakes up and can understand every language for one day."}
+{"domain": "writing", "text": "A shop sells memories by the hour."}
+{"domain": "writing", "text": "A pilot lands a plane in a city that is not on any map."}
+{"domain": "writing", "text": "A composer writes a symphony that only animals can hear."}
+{"domain": "writing", "text": "A neighbor returns a borrowed object after twenty years."}
+{"domain": "writing", "text": "A child's imaginary friend starts leaving footprints."}
+{"domain": "writing", "text": "A couple finds a message in their new apartment wall."}
+{"domain": "writing", "text": "A scientist invents a pill that removes one regret."}
+{"domain": "writing", "text": "A town's clocks stop at the same moment every day."}

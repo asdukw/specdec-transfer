@@ -1,0 +1,61 @@
+seed: 42
+device: cuda
+dtype: float16
+
+models:
+  draft: Qwen/Qwen2.5-0.5B-Instruct
+  targets:
+    general: Qwen/Qwen2.5-1.5B-Instruct
+    code: Qwen/Qwen2.5-Coder-1.5B-Instruct
+    math: Qwen/Qwen2.5-Math-1.5B-Instruct
+  # Used only if `general` is not available in the local environment. Override with
+  # GENERAL_TARGET=<model-id> when the private/general checkpoint is mounted.
+  general_fallback: Qwen/Qwen2.5-1.5B-Instruct
+
+domains: [code, math, chat, writing]
+
+data:
+  dir: data
+  prompts: data/prompts.jsonl
+  fallback: data/fallback_prompts.jsonl
+  eval_per_domain: 20
+  dev_per_domain: 10
+  train_per_domain: 200
+  max_prompt_tokens: 512
+
+eval:
+  max_new_tokens: 128
+  repeats: 3
+  warmup: 1
+  ks: [2, 4, 6, 8]
+  entropy_thresholds: [0.5, 0.7, 0.9]
+  calibrated_thresholds: [0.3, 0.5, 0.7]
+  batch_size: 1
+
+distill:
+  token_budgets: [50000, 100000, 200000]
+  max_new_tokens: 192
+  batch_size: 8
+  temperature: 0.8
+  top_p: 0.95
+  max_length: 512
+  lora_r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  learning_rate: 0.0001
+  epochs: 1
+  grad_accum: 4
+
+output:
+  dir: results
+  raw_dir: results/raw
+  figures_dir: results/figures
+
+poster:
+  title: "One Draft, Three Teachers"
+  subtitle: "Measuring and closing the draft-target gap in speculative decoding"
+  author: "Zhou Zongyu · 226040383 · Fang Xi · 226040370 · MDS5110"
+  repo: "https://github.com/asdukw/specdec-transfer"
+  template: "../course-poster-template.pptx"
+  logo: "poster/assets/cuhk-sz-logo.png"
+  out_pptx: "poster/specdec-poster.pptx"

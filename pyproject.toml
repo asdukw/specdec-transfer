@@ -1,0 +1,9 @@
+[project]
+name = "specdec-transfer"
+version = "0.1.0"
+description = "One draft, three teachers: speculative decoding transfer across specialized targets"
+requires-python = ">=3.10"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"

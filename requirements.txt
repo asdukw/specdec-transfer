@@ -1,0 +1,15 @@
+torch>=2.2
+transformers>=4.46,<6
+datasets>=2.20,<5
+accelerate>=0.30,<2
+peft>=0.13,<1
+pandas>=2.0
+numpy>=1.26
+matplotlib>=3.8
+PyYAML>=6.0
+tqdm>=4.66
+scikit-learn>=1.4
+python-pptx>=1.0,<2
+qrcode[pil]>=7.4,<9
+sentencepiece>=0.2
+safetensors>=0.4

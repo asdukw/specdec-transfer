@@ -1,0 +1,167 @@
+# One Draft, Three Teachers
+
+**Measuring the draft–target gap in speculative decoding**
+
+MDS5110 Final Project · Track F5 · Zhou Zongyu (226040383) · Fang Xi (226040370)
+
+Code and reproducibility: <https://github.com/asdukw/specdec-transfer>
+
+**Status (Dec 14):** the NVIDIA A10 bf16 core run is in progress (10 test prompts per domain,
+3 repeats). Final results and the updated poster will be added when it completes; the poster in
+`poster/` is currently a layout draft.
+
+## Research question
+
+Speculative decoding makes a small **draft** model propose a short block of tokens and a larger
+**target** model verify the block in one forward pass. The method is lossless under greedy decoding,
+but its speedup depends on one quantity: how often the target accepts the draft's tokens.
+
+In practice the draft is usually a smaller sibling of one target. What happens when the same draft
+has to serve several targets from the same family, each specialised for a different domain? Does the
+draft have to be retrained for every teacher, and if so, how many target-generated tokens does it
+take to buy back the lost acceptance?
+
+We study one draft, `Qwen2.5-0.5B-Instruct`, and three 1.5B targets:
+
+| Target | Specialisation |
+|---|---|
+| `Qwen2.5-1.5B-Instruct` | general chat |
+| `Qwen2.5-Coder-1.5B-Instruct` | code |
+| `Qwen2.5-Math-1.5B-Instruct` | mathematics |
+
+All four models share the Qwen2 tokenizer, so token-level acceptance is directly comparable.
+
+## Three questions
+
+1. **Transfer.** How much does acceptance and speedup drop when one general draft serves three
+   specialised targets across code, math, chat and long-form writing?
+2. **Adaptive drafting.** Fixed draft length `K` is a single operating point. Can a training-free
+   confidence gate choose `K` per step, and recover speed without changing the output?
+3. **Distillation.** How many target-generated tokens are needed to re-align the draft to each
+   target, and does each target need its own adapter?
+
+## What is measured
+
+- **Acceptance rate**: accepted draft tokens / proposed draft tokens.
+- **Speedup**: median wall-clock tokens/s relative to target-only decoding.
+- **Output equivalence**: greedy speculative output must be token-identical to target-only greedy
+  output. This is checked for every prompt and every configuration.
+- **Memory**: peak allocated GPU memory.
+- **Distillation curve**: acceptance and speedup after 0 / 50k / 100k / 200k target-generated
+  tokens.
+
+## Quick start
+
+### 1. Local smoke test (CPU, tiny models)
+
+```bash
+python -m pip install -r requirements.txt
+python -m specdec.run_all --stage smoke
+```
+
+The smoke test downloads two tiny random Llama models, runs target-only and speculative greedy
+decoding, and asserts token-level equality. It does not measure meaningful speed.
+
+### 2. Remote GPU run
+
+```bash
+# Optional in mainland China:
+export HF_ENDPOINT=https://hf-mirror.com
+
+bash run_all.sh --stage prepare
+bash run_all.sh --stage smoke-gpu
+bash run_all.sh --stage core          # eval + figures; no distillation
+bash run_all.sh --stage distill
+bash run_all.sh --stage distill-eval
+bash run_all.sh --stage analyze
+```
+
+Or run everything:
+
+```bash
+bash run_all.sh --stage all
+```
+
+For a fast end-to-end check before the full run:
+
+```bash
+bash run_all.sh --stage all --quick
+```
+
+`--quick` uses fewer prompts, 32 generated tokens and a 20k-token distillation budget. It is a
+pipeline test, not a result.
+
+If the clock is tight, run `core` first: it produces the acceptance heatmap, the K sweep and the
+main poster numbers. Distillation is the optional third result; add it only after `core` finishes.
+
+### 3. Bring the results back
+
+The run writes everything under `results/`:
+
+```
+results/
+  raw/*.jsonl          # one row per prompt × configuration
+  summary.csv          # aggregated metrics
+  summary.json         # numbers consumed by the poster
+  poster_numbers.md    # human-readable key numbers
+  figures/*.png        # 300 dpi figures for the poster
+```
+
+Download `results/` (usually < 5 MB) and regenerate the poster locally:
+
+```powershell
+python poster/make_poster.py --results results/summary.json
+pwsh poster/export.ps1
+```
+
+## Experiment matrix
+
+| Factor | Values |
+|---|---|
+| Target | general, code, math |
+| Domain | code, math, chat, writing |
+| Draft | Qwen2.5-0.5B-Instruct (shared) |
+| Decoding | target-only, fixed K = 2/4/6/8, entropy gate, calibrated gate |
+| Distillation | optional; not part of the current core run |
+| Prompts | 20 test prompts per domain; 10 dev prompts per domain |
+| Repeats | 3 timed runs per prompt/configuration |
+
+## Repository layout
+
+| Path | Purpose |
+|---|---|
+| `src/specdec/decoding.py` | target-only, manual and speculative greedy decoding |
+| `src/specdec/evaluate.py` | experiment runner and JSONL logging |
+| `src/specdec/distill.py` | target-data generation and LoRA training |
+| `src/specdec/calibrate.py` | acceptance-feature collection and gate fitting |
+| `src/specdec/analyze.py` | aggregation, figures, poster numbers |
+| `src/specdec/run_all.py` | stage runner |
+| `data/` | prompt sets and fallback prompts |
+| `poster/` | A2 poster generator, logo, export script |
+| `results/` | generated at runtime (git-ignored) |
+
+## Practical notes
+
+- **GPU memory.** The default 0.5B draft + 1.5B target fit in fp16/bf16 on a 16 GB GPU. For 8 GB,
+  use `--dtype float16` and `--batch-size 1`; the default evaluation is batch size 1.
+- **Model download.** Set `HF_ENDPOINT=https://hf-mirror.com` if the Hugging Face Hub is slow.
+  `python -m specdec.run_all --stage download` prefetches all four models.
+- **Resume.** Every stage appends to JSONL and skips completed `(target, domain, prompt, config)`
+  rows. Re-running a stage after an interruption is safe.
+- **Fair timing.** The runner warms up each configuration, synchronises CUDA, repeats three times,
+  and reports the median. It also records a manual target-only loop that uses the same Python
+  forward primitives as the speculative loop, so the algorithmic gain can be separated from
+  `model.generate` overhead.
+
+## Honest limitations
+
+- Greedy decoding only; stochastic speculative sampling is not implemented.
+- Batch size 1; serving throughput under batching is not measured.
+- Three sibling targets share one tokenizer; a different-family target with a compatible tokenizer
+  is left to future work.
+- LoRA adapters are small; full fine-tuning may recover more acceptance.
+- The adaptive gate is a small controller, not a new decoding algorithm.
+
+## License
+
+Course project. Code is released for reproducibility; model weights follow their upstream licenses.
