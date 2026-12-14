@@ -121,9 +121,9 @@ pwsh poster/export.ps1
 | Target | general, code, math |
 | Domain | code, math, chat, writing |
 | Draft | Qwen2.5-0.5B-Instruct (shared) |
-| Decoding | target-only, fixed K = 2/4/6/8, entropy gate, calibrated gate |
+| Decoding | target-only, fixed K = 2/4/6/8, entropy gate; calibrated gate optional |
 | Distillation | optional; not part of the current core run |
-| Prompts | 20 test prompts per domain; 10 dev prompts per domain |
+| Prompts | 10 test prompts per domain in the current core run (full config supports 20); 10 dev |
 | Repeats | 3 timed runs per prompt/configuration |
 
 ## Repository layout
