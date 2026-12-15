@@ -103,6 +103,16 @@ def max_speedup(summary: dict[str, Any]) -> float | None:
     return max(values) if values else None
 
 
+def speedup_range(summary: dict[str, Any]) -> tuple[float, float] | None:
+    """Min/max of the per-target best speedups, so one target cannot stand for all three."""
+    values = [
+        float(row["speedup"])
+        for row in (summary.get("best") or {}).values()
+        if isinstance(row, dict) and row.get("speedup") is not None
+    ]
+    return (min(values), max(values)) if values else None
+
+
 def best_gate(summary: dict[str, Any]) -> tuple[float, str, str] | None:
     rows: list[tuple[float, str, str]] = []
     speed = summary.get("speedup") or {}
@@ -498,6 +508,7 @@ def build(summary: dict[str, Any], out_pptx: Path, out_pdf: Path | None = None) 
     meta = summary.get("meta", {})
     best_cell, worst_cell, spread = acceptance_extremes(acc)
     peak_speed = max_speedup(summary)
+    speed_span = speedup_range(summary)
     peak_accept = max_acceptance(summary)
     gate = best_gate(summary)
     fixed_ks = best_fixed_ks(summary)
@@ -751,7 +762,11 @@ def build(summary: dict[str, Any], out_pptx: Path, out_pdf: Path | None = None) 
         12.55,
         colw - 0.24,
         0.55,
-        f"{fmt(peak_speed)}×  best speedup" if peak_speed is not None else "TBD  best speedup",
+        (
+            f"{speed_span[0]:.2f}–{speed_span[1]:.2f}×  best speedup"
+            if speed_span and speed_span[0] < speed_span[1]
+            else (f"{fmt(peak_speed)}×  best speedup" if peak_speed is not None else "TBD  best speedup")
+        ),
         22,
         bold=True,
         color=WHITE,
@@ -760,7 +775,11 @@ def build(summary: dict[str, Any], out_pptx: Path, out_pdf: Path | None = None) 
     if peak_speed is not None and peak_accept is not None and exact_rate is not None:
         if peak_speed < 1.0:
             main_text = (
-                f"Acceptance reaches {peak_accept:.2f}, but wall-clock stays at {peak_speed:.2f}×: "
+                f"Acceptance reaches {peak_accept:.2f}, but wall-clock stays below 1× on all three "
+                f"targets ({speed_span[0]:.2f}–{speed_span[1]:.2f}×): "
+                f"batch-1 draft and verification overhead dominate. Exact match: {fmt(exact_rate, 3)}."
+                if speed_span
+                else f"Acceptance reaches {peak_accept:.2f}, but wall-clock stays at {peak_speed:.2f}×: "
                 f"batch-1 draft and verification overhead dominate. Exact match: {fmt(exact_rate, 3)}."
             )
         else:
