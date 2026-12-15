@@ -63,6 +63,7 @@ def target_generate(
         input_ids=prompt_ids,
         max_new_tokens=max_new_tokens,
         do_sample=False,
+        repetition_penalty=1.0,
         use_cache=True,
         eos_token_id=eos_token_id,
         pad_token_id=pad_token_id,

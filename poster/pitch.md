@@ -44,13 +44,14 @@ Trace the diagram with a finger or pen: draft → target → accept/correct → 
 
 ## 1:40–2:35 · Results 1 and 2
 
-> Result one is the heatmap. Acceptance is highest on the general target, and it drops when a target
-> is evaluated outside its own specialty. The same draft is not equally good everywhere; a single
-> global acceptance number hides a large cell-to-cell spread.
+> Result one is the heatmap. Acceptance is highest on code and math prompts, around 0.85, and it
+> collapses on chat and writing, around 0.45 to 0.53. The sharpest failure is the math target on code
+> prompts: 0.54, versus 0.85 for the general target. A single global acceptance number would hide
+> that 0.40 spread.
 >
-> Result two is the K sweep. The best K is not the same for every target. A large K proposes more
-> low-confidence tokens: verification cost goes up, while acceptance per token goes down. The
-> confidence gate, the star, recovers most of the best fixed-K speed without retraining.
+> Result two is the K sweep. Speedup falls as K grows for every target: larger K proposes more
+> low-confidence tokens, and verification cost rises while acceptance per token falls. The
+> confidence gate, the star, is about 1.19 times the best fixed K without retraining.
 
 Point to the heatmap and the speedup plot. Say one number from the run, not three.
 
@@ -60,9 +61,10 @@ Point to the heatmap and the speedup plot. Say one number from the run, not thre
 > 100k the curve flattens. Target-specific adapters help most on the most specialised target, and a
 > shared adapter is the cheaper fallback.
 >
-> The main result is the purple box: one draft transfers to three teachers, but transfer is uneven.
-> A training-free gate is the cheapest fix; distillation is the predictable repair. And every
-> speculative output is checked token-by-token against target-only greedy decoding.
+> The main result is the purple box: acceptance reaches 0.96, but wall-clock is still 0.66 times
+> target-only. Target-only runs at about 47 tokens per second; the best speculative configuration
+> reaches 31. The draft and the Python verification loop cost more than the parallel verification
+> saves at batch one. All 840 speculative runs are token-identical to target-only greedy decoding.
 
 ## 3:15–3:45 · Limitation
 
@@ -81,26 +83,26 @@ Point to the heatmap and the speedup plot. Say one number from the run, not thre
 
 ## 90-second version
 
-> Speculative decoding uses a small draft to propose tokens and a large target to verify them. The
-> speedup is the acceptance rate. I ask whether one 0.5B draft can serve three 1.5B targets: general,
+> Speculative decoding uses a small draft to propose tokens and a large target to verify them. Its
+> speedup depends on acceptance. I ask whether one 0.5B draft can serve three 1.5B targets: general,
 > code and math.
 >
-> I measure acceptance and wall-clock speedup on four domains, then test two fixes: a training-free
-> confidence gate that chooses K per step, and LoRA distillation on target-generated tokens. Greedy
-> outputs are checked token-by-token against target-only decoding.
+> I measure acceptance and wall-clock speedup on four domains, and test a training-free confidence
+> gate that chooses K per step. Every output is checked token-by-token against target-only decoding.
 >
-> The result is that transfer is real but uneven. The best K differs by target, the confidence gate
-> recovers most of the lost speed without retraining, and 50k–100k target tokens recover most of the
-> acceptance on a specialised target. The limitation is scope: greedy, batch one, sibling targets.
-> The takeaway: measure acceptance first, gate before you retrain, and distil only where it pays.
+> Acceptance is high on code and math prompts, around 0.85, but drops to 0.45–0.53 on chat and
+> writing; the math target on code prompts is the worst cell at 0.54. The gate is 1.19 times the best
+> fixed K. But wall-clock is still 0.66 times target-only: at batch one, draft and Python overhead
+> cost more than verification saves. The limitation is scope: greedy, batch one, sibling targets.
+> The takeaway: acceptance is necessary but not sufficient; report wall-clock too.
 
 ## 中文要点（不要照读）
 
 - 一句话：一个小 draft 能不能同时服务 general / code / math 三个 target？
-- 基线：target-only greedy；改动：shared draft + confidence gate + LoRA distillation。
-- 主结果：acceptance 迁移不均衡；固定 K 不是最优；gate 免费拿回大部分速度；蒸馏 50k–100k token 最划算。
+- 基线：target-only greedy；改动：shared draft + confidence gate；蒸馏只写了协议，没跑结果。
+- 主结果：acceptance 在 code/math 约 0.85，在 chat/writing 掉到 0.45–0.53；math target 跑 code 只有 0.54。gate 是最佳固定 K 的 1.19 倍，但 wall-clock 仍只有 0.66×。
 - 限制：只做 greedy、batch=1、同 tokenizer 的三个 sibling；不同 family 和 serving throughput 是下一步。
-- 收尾：先测 acceptance，再决定要不要重训 draft；能 gate 就先 gate，蒸馏只修最差的那个 target。
+- 收尾：acceptance 是必要不充分条件；poster 同时报 acceptance 和 wall-clock，别把高 acceptance 说成加速。
 
 ## Delivery notes
 

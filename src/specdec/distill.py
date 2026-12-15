@@ -31,7 +31,7 @@ def generate_target_data(
     output_path: str | Path,
 ) -> Path:
     device = cfg["device"]
-    dtype = resolve_dtype(cfg["dtype"], device)
+    dtype = resolve_dtype(cfg.get("target_dtype", cfg["dtype"]), device)
     tokenizer = load_tokenizer(target_name)
     model = load_model(target_name, dtype, device)
     prompts = load_prompts(cfg["data"]["prompts"], split="train")

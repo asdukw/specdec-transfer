@@ -128,7 +128,8 @@ def run_eval(
     calibration_dir: str | Path | None = None,
 ) -> Path:
     device = cfg["device"]
-    dtype = resolve_dtype(cfg["dtype"], device)
+    draft_dtype = resolve_dtype(cfg["dtype"], device)
+    target_dtype = resolve_dtype(cfg.get("target_dtype", cfg["dtype"]), device)
     max_new_tokens = int(max_new_tokens or cfg["eval"]["max_new_tokens"])
     repeats = int(repeats or cfg["eval"]["repeats"])
     configs = configs or build_configs(cfg)
@@ -148,8 +149,8 @@ def run_eval(
 
     for target_name in target_names:
         print(f"[eval] target={target_name} draft={draft_name} adapter={adapter_dir}", flush=True)
-        target = load_model(target_name, dtype, device)
-        draft = load_model(draft_name, dtype, device)
+        target = load_model(target_name, target_dtype, device)
+        draft = load_model(draft_name, draft_dtype, device)
         if adapter_dir:
             from peft import PeftModel
 

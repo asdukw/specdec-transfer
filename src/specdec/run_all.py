@@ -123,12 +123,13 @@ def stage_smoke(cfg: dict[str, Any]) -> None:
 
 def stage_smoke_gpu(cfg: dict[str, Any]) -> None:
     device = cfg["device"]
-    dtype = resolve_dtype(cfg["dtype"], device)
+    draft_dtype = resolve_dtype(cfg["dtype"], device)
+    target_dtype = resolve_dtype(cfg.get("target_dtype", cfg["dtype"]), device)
     target_name = next(iter(cfg["models"]["targets"].values()))
     draft_name = cfg["models"]["draft"]
     tokenizer = load_tokenizer(target_name)
-    target = load_model(target_name, dtype, device)
-    draft = load_model(draft_name, dtype, device)
+    target = load_model(target_name, target_dtype, device)
+    draft = load_model(draft_name, draft_dtype, device)
     prompts = [
         "Explain why a cache can make a program faster.",
         "Write a Python function that returns the sum of a list.",

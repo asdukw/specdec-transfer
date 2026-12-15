@@ -37,13 +37,14 @@ def collect_features(
     k: int = 8,
 ) -> Path:
     device = cfg["device"]
-    dtype = resolve_dtype(cfg["dtype"], device)
+    draft_dtype = resolve_dtype(cfg["dtype"], device)
+    target_dtype = resolve_dtype(cfg.get("target_dtype", cfg["dtype"]), device)
     tokenizer = load_tokenizer(target_name)
     draft_tokenizer = load_tokenizer(draft_name)
     if tokenizer.get_vocab().keys() != draft_tokenizer.get_vocab().keys():
         raise ValueError("tokenizer mismatch")
-    target = load_model(target_name, dtype, device)
-    draft = load_model(draft_name, dtype, device)
+    target = load_model(target_name, target_dtype, device)
+    draft = load_model(draft_name, draft_dtype, device)
     prompts = load_prompts(cfg["data"]["prompts"], split="dev")
     grouped = group_by_domain(prompts)
     output_path = Path(output_path)

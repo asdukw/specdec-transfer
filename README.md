@@ -6,9 +6,13 @@ MDS5110 Final Project · Track F5 · Zhou Zongyu (226040383) · Fang Xi (2260403
 
 Code and reproducibility: <https://github.com/asdukw/specdec-transfer>
 
-**Status (Dec 14):** the NVIDIA A10 bf16 core run is in progress (10 test prompts per domain,
-3 repeats). Final results and the updated poster will be added when it completes; the poster in
-`poster/` is currently a layout draft.
+**Status (Dec 15):** the core run is complete on an NVIDIA A10 (target fp32, draft bf16; 10 test
+prompts per domain, 3 repeats, 1,080 runs). All 840 speculative runs are token-identical to
+target-only greedy decoding. The poster in `poster/` is filled with these numbers.
+
+**Headline:** acceptance is 0.85 on code and math prompts but 0.45–0.53 on chat and writing. A
+confidence gate raises acceptance to 0.96, yet wall-clock speedup is only 0.62–0.66× target-only:
+at batch 1 the draft and Python verification loop cost more than parallel verification saves.
 
 ## Research question
 
@@ -142,8 +146,8 @@ pwsh poster/export.ps1
 
 ## Practical notes
 
-- **GPU memory.** The default 0.5B draft + 1.5B target fit in fp16/bf16 on a 16 GB GPU. For 8 GB,
-  use `--dtype float16` and `--batch-size 1`; the default evaluation is batch size 1.
+- **GPU memory.** The 1.5B target fits on a 16 GB GPU even in fp32 (~6 GB); the 0.5B draft runs in
+  bf16. The default evaluation is batch size 1.
 - **Model download.** Set `HF_ENDPOINT=https://hf-mirror.com` if the Hugging Face Hub is slow.
   `python -m specdec.run_all --stage download` prefetches all four models.
 - **Resume.** Every stage appends to JSONL and skips completed `(target, domain, prompt, config)`

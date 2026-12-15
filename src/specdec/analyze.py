@@ -117,9 +117,11 @@ def _nested_acceptance(summary: pd.DataFrame) -> dict[str, dict[str, dict[str, f
 
 
 def _nested_speedup(summary: pd.DataFrame) -> dict[str, dict[str, float]]:
+    """Average speedup over the four domains, so one domain cannot overwrite another."""
     nested: dict[str, dict[str, float]] = {}
-    for row in summary.itertuples():
-        nested.setdefault(row.target_short, {})[row.config] = _safe_float(row.speedup) or 0.0
+    frame = summary.dropna(subset=["speedup"])
+    for (target, config), rows in frame.groupby(["target_short", "config"]):
+        nested.setdefault(str(target), {})[str(config)] = float(rows["speedup"].mean())
     return nested
 
 
@@ -165,12 +167,20 @@ def _plot_speedup(summary: pd.DataFrame, path: Path) -> bool:
     gates = summary[summary["config"].str.match(r"spec_(conf|cal)_", na=False)].copy()
     fig, ax = plt.subplots(figsize=(7.2, 3.6), dpi=300)
     colors = {"general": PURPLE, "code": TEAL, "math": ORANGE}
+    ks = sorted(fixed["k"].unique())
+    positions = {k: i for i, k in enumerate(ks)}
+    gate_x = len(ks)
     for target in ["general", "code", "math"]:
-        rows = fixed[fixed["target_short"] == target].sort_values("k")
+        rows = (
+            fixed[fixed["target_short"] == target]
+            .groupby("k", as_index=False)["speedup"]
+            .mean()
+            .sort_values("k")
+        )
         if rows.empty:
             continue
         ax.plot(
-            rows["k"],
+            [positions[int(k)] for k in rows["k"]],
             rows["speedup"],
             marker="o",
             linewidth=2.2,
@@ -180,9 +190,8 @@ def _plot_speedup(summary: pd.DataFrame, path: Path) -> bool:
         gate_rows = gates[gates["target_short"] == target]
         if not gate_rows.empty:
             best = gate_rows.sort_values("speedup", ascending=False).iloc[0]
-            gate_k = float(best["k"]) if pd.notna(best["k"]) else float(fixed["k"].max())
             ax.scatter(
-                [gate_k],
+                [gate_x],
                 [float(best["speedup"])],
                 marker="*",
                 s=220,
@@ -192,10 +201,14 @@ def _plot_speedup(summary: pd.DataFrame, path: Path) -> bool:
                 zorder=5,
             )
     ax.axhline(1.0, color="#999999", linestyle="--", linewidth=1, label="target-only")
-    ax.set_xlabel("draft length K")
+    ax.set_xlabel("fixed draft length K, then confidence gate")
     ax.set_ylabel("speedup vs. target-only")
-    ax.set_title("Fixed K vs. confidence gate", fontsize=13, color=INK)
-    ax.set_xticks(sorted(fixed["k"].unique()))
+    ax.set_title(
+        "Fixed K vs. confidence gate (mean of 4 domains)", fontsize=13, color=INK
+    )
+    ax.set_xticks([positions[k] for k in ks] + [gate_x])
+    ax.set_xticklabels([f"K={k}" for k in ks] + ["gate"])
+    ax.axvline(gate_x - 0.5, color="#DDDDDD", linewidth=1)
     handles, labels = ax.get_legend_handles_labels()
     handles.append(
         Line2D(
@@ -368,21 +381,29 @@ def analyze(cfg: dict[str, Any]) -> dict[str, Any]:
     exact_rate = float(exact.mean()) if len(exact) else None
     acceptance = _nested_acceptance(summary_frame)
     speedup = _nested_speedup(summary_frame)
+    baseline_tps = {
+        str(row.target_short): _safe_float(row.tokens_per_s_median)
+        for row in summary_frame[summary_frame["config"] == "target_generate"].itertuples()
+    }
 
     best: dict[str, Any] = {}
-    for target in ["general", "code", "math"]:
-        rows = summary_frame[
-            (summary_frame["target_short"] == target)
-            & (summary_frame["config"].str.startswith("spec_"))
-        ]
-        if rows.empty:
-            continue
-        row = rows.sort_values("speedup", ascending=False).iloc[0]
-        best[target] = {
-            "config": row["config"],
-            "speedup": _safe_float(row["speedup"]),
-            "acceptance": _safe_float(row["acceptance_mean"]),
-        }
+    spec_frame = summary_frame[summary_frame["config"].str.startswith("spec_")]
+    if not spec_frame.empty:
+        averaged = (
+            spec_frame.groupby(["target_short", "config"], as_index=False)
+            .agg(speedup=("speedup", "mean"), acceptance=("acceptance_mean", "mean"))
+            .dropna(subset=["speedup"])
+        )
+        for target in ["general", "code", "math"]:
+            rows = averaged[averaged["target_short"] == target]
+            if rows.empty:
+                continue
+            row = rows.sort_values("speedup", ascending=False).iloc[0]
+            best[target] = {
+                "config": row["config"],
+                "speedup": _safe_float(row["speedup"]),
+                "acceptance": _safe_float(row["acceptance"]),
+            }
 
     distill: dict[str, dict[str, Any]] = {}
     distill_rows = summary_frame[summary_frame["config"].str.match(r"distill_\d+_k4$", na=False)]
@@ -409,6 +430,7 @@ def analyze(cfg: dict[str, Any]) -> dict[str, Any]:
         },
         "acceptance": acceptance,
         "speedup": speedup,
+        "baseline_tokens_per_s": baseline_tps,
         "best": best,
         "distill": distill,
         "figures": figures,

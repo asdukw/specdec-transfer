@@ -78,7 +78,14 @@ def acceptance_extremes(acc: dict[str, Any]):
 
 
 def max_acceptance(summary: dict[str, Any]) -> float | None:
+    """Acceptance at the best config, averaged over domains, not the max over all configs."""
     values: list[float] = []
+    best = summary.get("best") or {}
+    for row in best.values():
+        if isinstance(row, dict) and row.get("acceptance") is not None:
+            values.append(float(row["acceptance"]))
+    if values:
+        return max(values)
     acc = summary.get("acceptance") or {}
     for domains in acc.values():
         for configs in (domains or {}).values():
@@ -121,11 +128,21 @@ def best_fixed_ks(summary: dict[str, Any]) -> dict[str, int]:
 
 
 def pretty_config(name: str) -> str:
-    return (
-        name.replace("spec_conf_", "confidence ")
-        .replace("spec_cal_", "calibrated ")
-        .replace("spec_k", "K=")
-    )
+    if name.startswith("spec_conf_"):
+        return "τ=" + name[len("spec_conf_") :]
+    if name.startswith("spec_cal_"):
+        return "calibrated τ=" + name[len("spec_cal_") :]
+    return name.replace("spec_k", "K=")
+
+
+def best_fixed_speedup(summary: dict[str, Any]) -> float | None:
+    values = [
+        float(value)
+        for configs in (summary.get("speedup") or {}).values()
+        for cfg, value in (configs or {}).items()
+        if str(cfg).startswith("spec_k") and value is not None
+    ]
+    return max(values) if values else None
 
 
 def _rgb(hex_value: str) -> RGBColor:
@@ -484,6 +501,7 @@ def build(summary: dict[str, Any], out_pptx: Path, out_pdf: Path | None = None) 
     peak_accept = max_acceptance(summary)
     gate = best_gate(summary)
     fixed_ks = best_fixed_ks(summary)
+    fixed_speed = best_fixed_speedup(summary)
     has_distill = bool(summary.get("distill"))
     exact_rate = overall.get("exact_match_rate")
     n_prompts = meta.get("n_prompts")
@@ -566,7 +584,7 @@ def build(summary: dict[str, Any], out_pptx: Path, out_pdf: Path | None = None) 
             )],
             [("Decoding. ", True, False), (f"Greedy, {meta.get('max_new_tokens', '—')} new tokens, batch 1, 3 timed repeats.", False, False)],
             [("Metrics. ", True, False), ("Acceptance, speedup vs. target-only, exact match, peak memory.", False, False)],
-            [("Hardware. ", True, False), ("NVIDIA A10 24GB, bf16, eager attention; batch size one.", False, False)],
+            [("Hardware. ", True, False), ("NVIDIA A10 24GB; target fp32, draft bf16; eager attention; batch one.", False, False)],
         ],
         size=10.8,
         space_after=3,
@@ -702,8 +720,13 @@ def build(summary: dict[str, Any], out_pptx: Path, out_pdf: Path | None = None) 
     else:
         r2_bullets.append(("Best fixed K. ", "TBD from results/summary.json."))
     if gate:
+        gate_gain = (
+            f" ({gate[0] / fixed_speed:.2f}× the best fixed K)"
+            if fixed_speed and gate[0] > 0
+            else ""
+        )
         r2_bullets.append(
-            ("Gate. ", f"Best confidence-gate config: {pretty_config(gate[2])} on {gate[1]} at {gate[0]:.2f}×; no retraining required.")
+            ("Gate. ", f"Best gate: {pretty_config(gate[2])} on {gate[1]} at {gate[0]:.2f}×{gate_gain}; no retraining.")
         )
     else:
         r2_bullets.append(("Gate. ", "TBD from results/summary.json."))
@@ -806,7 +829,16 @@ def build(summary: dict[str, Any], out_pptx: Path, out_pdf: Path | None = None) 
         r3_bullets: list[tuple[str, str] | str] = [
             ("Not enough. ", "High acceptance saves target forwards, but wall-clock also pays draft forwards and Python verification."),
         ]
-        if peak_speed is not None:
+        baseline_tps = (summary.get("baseline_tokens_per_s") or {}).get("general")
+        if peak_speed is not None and baseline_tps:
+            r3_bullets.append(
+                (
+                    "Throughput. ",
+                    f"Target-only runs at {baseline_tps:.0f} tok/s; the best speculative config reaches "
+                    f"{baseline_tps * peak_speed:.0f} tok/s.",
+                )
+            )
+        elif peak_speed is not None:
             r3_bullets.append(
                 ("Measured ceiling. ", f"Best speculative config is {peak_speed:.2f}× target-only at batch 1.")
             )
@@ -909,7 +941,7 @@ def build(summary: dict[str, Any], out_pptx: Path, out_pdf: Path | None = None) 
         1.5,
         "Code, prompts, raw JSONL, summary CSV and figures:\n"
         f"{REPO}\n\n"
-        "Seed 42 · bf16 · A10 24GB\n"
+        "Seed 42 · target fp32 + draft bf16 · A10 24GB\n"
         "bash run_all.sh --stage core",
         10.5,
         color=INK,
