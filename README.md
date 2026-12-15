@@ -41,8 +41,9 @@ All four models share the Qwen2 tokenizer, so token-level acceptance is directly
    specialised targets across code, math, chat and long-form writing?
 2. **Adaptive drafting.** Fixed draft length `K` is a single operating point. Can a training-free
    confidence gate choose `K` per step, and recover speed without changing the output?
-3. **Distillation.** How many target-generated tokens are needed to re-align the draft to each
-   target, and does each target need its own adapter?
+3. **Distillation (bonus, not measured here).** How many target-generated tokens are needed to
+   re-align the draft to each target, and does each target need its own adapter? The pipeline is
+   implemented in `src/specdec/distill.py`; this run reports no distillation numbers.
 
 ## What is measured
 
@@ -51,8 +52,8 @@ All four models share the Qwen2 tokenizer, so token-level acceptance is directly
 - **Output equivalence**: greedy speculative output must be token-identical to target-only greedy
   output. This is checked for every prompt and every configuration.
 - **Memory**: peak allocated GPU memory.
-- **Distillation curve**: acceptance and speedup after 0 / 50k / 100k / 200k target-generated
-  tokens.
+- **Distillation curve** (protocol implemented, not run in the reported core): acceptance and
+  speedup after 0 / 50k / 100k / 200k target-generated tokens. No such curve is reported here.
 
 ## Quick start
 
@@ -98,6 +99,14 @@ pipeline test, not a result.
 If the clock is tight, run `core` first: it produces the acceptance heatmap, the K sweep and the
 main poster numbers. Distillation is the optional third result; add it only after `core` finishes.
 
+### 2b. What the reported run actually used
+
+The `prepare` stage tries HumanEval, GSM8K and Alpaca first. In the reported run those downloads
+failed inside the cluster, so the pipeline fell back to the bundled 160 hand-written prompts
+(`data/fallback_prompts.jsonl`). Every row in `results/raw/base.jsonl` has
+`prompt_source: "fallback"`. The numbers are therefore a controlled comparison on a fixed prompt
+set, not a benchmark score on a public test split.
+
 ### 3. Bring the results back
 
 The run writes everything under `results/`:
@@ -125,9 +134,10 @@ pwsh poster/export.ps1
 | Target | general, code, math |
 | Domain | code, math, chat, writing |
 | Draft | Qwen2.5-0.5B-Instruct (shared) |
-| Decoding | target-only, fixed K = 2/4/6/8, entropy gate; calibrated gate optional |
+| Decoding | target-only, fixed K = 2/4/6/8, confidence gate over τ ∈ {0.5, 0.7, 0.9}; calibrated gate optional |
 | Distillation | optional; not part of the current core run |
-| Prompts | 10 test prompts per domain in the current core run (full config supports 20); 10 dev |
+| Prompts | 10 test prompts per domain in the current core run (full config supports 20) |
+| Prompt source | the reported run used the bundled 160 hand-written prompts; the HumanEval / GSM8K / Alpaca loaders failed and fell back |
 | Repeats | 3 timed runs per prompt/configuration |
 
 ## Repository layout

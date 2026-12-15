@@ -540,7 +540,7 @@ def build(summary: dict[str, Any], out_pptx: Path, out_pdf: Path | None = None) 
         colw,
         1.9,
         [
-            ("Deployment. ", "Speculative decoding is used to cut latency and cost; its benefit is exactly the acceptance rate."),
+            ("Deployment. ", "Speculative decoding is deployed to cut latency and cost, and its benefit is usually summarised by one number: the acceptance rate."),
             ("Hidden cost. ", "If a draft must be retrained per target, the engineering cost is easy to miss."),
             ("Free quality. ", "Greedy verification is token-identical, so any speedup is quality-neutral."),
         ],
@@ -557,7 +557,7 @@ def build(summary: dict[str, Any], out_pptx: Path, out_pdf: Path | None = None) 
         2.75,
         [
             ("Verify. ", "The target checks all K proposals in one forward pass and accepts the longest matching prefix."),
-            ("Gate. ", "Stop drafting when the draft's top-1 probability falls below τ; τ is tuned on a dev split."),
+            ("Gate. ", "Stop drafting when the draft's top-1 probability falls below τ; τ is swept over {0.5, 0.7, 0.9} and the best value is reported."),
             ("Distil (bonus). ", "Sample target continuations and train a LoRA adapter; the measured core stops before this step."),
             ("Check. ", "Every configuration is compared token-by-token with target-only greedy output."),
         ],
@@ -575,10 +575,11 @@ def build(summary: dict[str, Any], out_pptx: Path, out_pdf: Path | None = None) 
             [("Draft. ", True, False), ("Qwen2.5-0.5B-Instruct.  Targets: general, Coder and Math 1.5B.", False, False)],
             [("Tokenizer. ", True, False), ("Shared Qwen2 vocabulary (151,643 tokens); verified identical across all four models.", False, False)],
             [("Data. ", True, False), (
-                f"{n_prompts} test prompts ({per_domain} per domain) over code, math, chat and writing; "
-                "10 dev prompts per domain."
+                f"{n_prompts} hand-written test prompts ({per_domain} per domain) over code, math, chat "
+                "and writing; public-dataset loaders fell back to the bundled set."
                 if per_domain
-                else "Test prompts over code, math, chat and writing; 10 dev prompts per domain.",
+                else "Hand-written test prompts over code, math, chat and writing; public-dataset "
+                "loaders fell back to the bundled set.",
                 False,
                 False,
             )],
@@ -634,16 +635,16 @@ def build(summary: dict[str, Any], out_pptx: Path, out_pdf: Path | None = None) 
         size=10.8,
     )
 
-    add_rect(slide, col1, 20.6, colw, 1.2, YELLOW, ORANGE, rounded=True, line_width=1.2)
+    add_rect(slide, col1, 20.6, colw, 1.05, YELLOW, ORANGE, rounded=True, line_width=1.2)
     add_text(
         slide,
         col1 + 0.12,
         20.68,
         colw - 0.24,
-        1.05,
+        0.9,
         "Contribution. A controlled cross-target measurement of acceptance and wall-clock "
-        "speedup for one shared draft, plus a training-free confidence gate and a reproducible "
-        "protocol for target-specific distillation.",
+        "speedup for one shared draft, a training-free confidence gate, and a reproducible "
+        "protocol for target-specific distillation (implemented, not measured).",
         10.5,
         bold=False,
         color=INK,
@@ -864,13 +865,13 @@ def build(summary: dict[str, Any], out_pptx: Path, out_pdf: Path | None = None) 
             "Report both; gate first, and distil only if the remaining gap warrants it."
         )
 
-    add_rect(slide, col2, 19.85, colw, 1.55, YELLOW, ORANGE, rounded=True, line_width=1.2)
+    add_rect(slide, col2, 20.35, colw, 1.15, YELLOW, ORANGE, rounded=True, line_width=1.2)
     add_text(
         slide,
         col2 + 0.15,
-        19.95,
+        20.45,
         colw - 0.3,
-        1.35,
+        0.95,
         takeaway,
         11.5,
         bold=False,
@@ -906,6 +907,9 @@ def build(summary: dict[str, Any], out_pptx: Path, out_pdf: Path | None = None) 
         limitations.append(("LoRA only. ", "Full fine-tuning may recover more acceptance than a small adapter."))
     else:
         limitations.append(("Bonus not measured. ", "Target-specific distillation is set up but not evaluated in this run."))
+    limitations.append(
+        ("Gate selection. ", "τ is chosen from three values on the test prompts; a held-out dev fit is future work.")
+    )
     add_bullets(
         slide,
         col3,

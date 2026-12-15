@@ -1,7 +1,7 @@
 # Remote run sheet
 
 This folder is self-contained. Upload the zip, unzip it, and run the stages below. The default
-experiment uses one 16 GB GPU; an 8 GB GPU works with `--dtype float16` and the default batch size 1.
+experiment uses one 16 GB GPU: target fp32 (~6 GB) + draft bf16, batch size 1.
 
 ## 1. Setup
 
@@ -89,7 +89,7 @@ The poster generator fills the main-result numbers, setup counts and figures aut
 
 - **Interrupted run.** Re-run the same stage. The runner appends JSONL and skips completed
   `(target, domain, prompt, config)` rows.
-- **CUDA OOM.** Use `--dtype float16`; keep batch size 1. For distillation, reduce
+- **CUDA OOM.** Keep batch size 1; for distillation, reduce
   `distill.batch_size` to 1 and `distill.max_length` to 384.
 - **Tokenizer mismatch.** The runner asserts that all four models share the same vocabulary. If it
   fails, check that `config.yaml` points to Qwen2.5 siblings and not a different family.
