@@ -39,12 +39,18 @@ class GenerationStats:
 def _distribution_features(logits: torch.Tensor) -> dict[str, float]:
     probs = torch.softmax(logits.float(), dim=-1)
     top2 = torch.topk(probs, k=2, dim=-1).values[0]
-    entropy = float(-(probs * torch.log(probs.clamp_min(1e-12))).sum(dim=-1)[0])
+    entropy = -(probs * torch.log(probs.clamp_min(1e-12))).sum(dim=-1)[0]
+    values = torch.stack((top2[0], top2[0] - top2[1], entropy)).tolist()
     return {
-        "pmax": float(top2[0]),
-        "margin": float(top2[0] - top2[1]),
-        "entropy": entropy,
+        "pmax": float(values[0]),
+        "margin": float(values[1]),
+        "entropy": float(values[2]),
     }
+
+
+def _top1_probability(logits: torch.Tensor) -> float:
+    probs = torch.softmax(logits.float(), dim=-1)
+    return float(probs.max(dim=-1).values[0])
 
 
 def _eos_hit(token: int, eos_token_id: int | None) -> bool:
@@ -137,14 +143,21 @@ def speculative_generate(
         proposal_features: list[dict[str, float]] = []
 
         for step in range(min(k, remaining)):
-            features = _distribution_features(draft_logits)
-            features["pos"] = float(prompt_len + len(generated) + step)
-            features["step"] = float(step)
-            if gate is not None and gate(features):
-                break
+            features: dict[str, float] | None = None
+            if collect_features or gate is not None:
+                if isinstance(gate, ConfidenceGate) and not collect_features:
+                    if _top1_probability(draft_logits) < gate.threshold:
+                        break
+                else:
+                    features = _distribution_features(draft_logits)
+                    features["pos"] = float(prompt_len + len(generated) + step)
+                    features["step"] = float(step)
+                    if gate is not None and gate(features):
+                        break
             token = int(torch.argmax(draft_logits, dim=-1)[0])
             proposals.append(token)
-            proposal_features.append(features)
+            if features is not None:
+                proposal_features.append(features)
             draft_out = draft(
                 input_ids=torch.tensor([[token]], device=prompt_ids.device),
                 past_key_values=draft_cache,
