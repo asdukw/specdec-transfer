@@ -95,21 +95,30 @@ def max_acceptance(summary: dict[str, Any]) -> float | None:
 
 
 def max_speedup(summary: dict[str, Any]) -> float | None:
-    values: list[float] = []
-    best = summary.get("best") or {}
-    for row in best.values():
-        if isinstance(row, dict) and row.get("speedup") is not None:
-            values.append(float(row["speedup"]))
+    values = [
+        float(v)
+        for per_config in (summary.get("speedup") or {}).values()
+        if isinstance(per_config, dict)
+        for k, v in per_config.items()
+        if k.startswith("spec_") and v is not None
+    ]
     return max(values) if values else None
 
 
 def speedup_range(summary: dict[str, Any]) -> tuple[float, float] | None:
-    """Min/max of the per-target best speedups, so one target cannot stand for all three."""
-    values = [
-        float(row["speedup"])
-        for row in (summary.get("best") or {}).values()
-        if isinstance(row, dict) and row.get("speedup") is not None
-    ]
+    """Min/max of each target's best speculative config, averaged over domains.
+
+    Read from the per-config ``speedup`` block rather than ``best``: ``best`` averages
+    per-domain ratios that each divide by that domain's baseline, which is not the same
+    quantity as the mean speedup reported in the results table.
+    """
+    values: list[float] = []
+    for per_config in (summary.get("speedup") or {}).values():
+        if not isinstance(per_config, dict):
+            continue
+        spec = [float(v) for k, v in per_config.items() if k.startswith("spec_") and v is not None]
+        if spec:
+            values.append(max(spec))
     return (min(values), max(values)) if values else None
 
 
@@ -777,10 +786,11 @@ def build(summary: dict[str, Any], out_pptx: Path, out_pdf: Path | None = None) 
             main_text = (
                 f"Acceptance reaches {peak_accept:.2f}, but wall-clock stays below 1× on all three "
                 f"targets ({speed_span[0]:.2f}–{speed_span[1]:.2f}×): "
-                f"batch-1 draft and verification overhead dominate. Exact match: {fmt(exact_rate, 3)}."
+                f"draft and verification overhead dominate, and scaling the batch to 32 does not change "
+                f"the ratio. Exact match: {fmt(exact_rate, 3)}."
                 if speed_span
                 else f"Acceptance reaches {peak_accept:.2f}, but wall-clock stays at {peak_speed:.2f}×: "
-                f"batch-1 draft and verification overhead dominate. Exact match: {fmt(exact_rate, 3)}."
+                f"draft and verification overhead dominate. Exact match: {fmt(exact_rate, 3)}."
             )
         else:
             main_text = (
@@ -836,19 +846,40 @@ def build(summary: dict[str, Any], out_pptx: Path, out_pdf: Path | None = None) 
             "target-specific distillation is a repair for the one target that still lags."
         )
     else:
-        y = add_section(slide, col2, 14.35, colw, "Result 3 · Acceptance is not speedup")
-        add_figure(
-            slide,
-            ROOT / "results" / "figures" / "fig_acceptance_vs_speedup.png",
-            col2,
-            y,
-            colw,
-            2.25,
-            "Acceptance vs. wall-clock speedup across configurations.",
-        )
+        y = add_section(slide, col2, 14.35, colw, "Result 3 · Batching does not rescue it")
+        batch_fig = ROOT / "results" / "figures" / "fig_batch_scaling.png"
+        if batch_fig.exists():
+            add_figure(
+                slide,
+                batch_fig,
+                col2,
+                y,
+                colw,
+                2.25,
+                "General target, K = 4, same-prompt batching 1→32: throughput scales 24×, "
+                "speedup stays flat (a weaker fixed-K config than the gated best above).",
+            )
+        else:
+            add_figure(
+                slide,
+                ROOT / "results" / "figures" / "fig_acceptance_vs_speedup.png",
+                col2,
+                y,
+                colw,
+                2.25,
+                "Acceptance vs. wall-clock speedup across configurations.",
+            )
         r3_bullets: list[tuple[str, str] | str] = [
             ("Not enough. ", "High acceptance saves target forwards, but wall-clock also pays draft forwards and Python verification."),
         ]
+        if batch_fig.exists():
+            r3_bullets.append(
+                (
+                    "Batching (general target, K = 4). ",
+                    "1→32 rows lifts target-only 45→1,098 tok/s and speculative 24→620 tok/s, "
+                    "but the ratio stays 0.54–0.57×: the draft call, not the batch size, is the floor.",
+                )
+            )
         baseline_tps = (summary.get("baseline_tokens_per_s") or {}).get("general")
         if peak_speed is not None and baseline_tps:
             r3_bullets.append(
@@ -880,8 +911,8 @@ def build(summary: dict[str, Any], out_pptx: Path, out_pdf: Path | None = None) 
             size=10.8,
         )
         takeaway = (
-            "Acceptance is not speedup.\n"
-            "Report both; gate first, and distil only if the remaining gap warrants it."
+            "Acceptance is not speedup, and batching does not fix that.\n"
+            "Report both, at batch 1 and under batching; gate first, and distil only if the gap warrants it."
         )
 
     add_rect(slide, col2, 20.35, colw, 1.15, YELLOW, ORANGE, rounded=True, line_width=1.2)
@@ -919,7 +950,10 @@ def build(summary: dict[str, Any], out_pptx: Path, out_pdf: Path | None = None) 
     y = add_section(slide, col3, 5.7, colw, "Limitations")
     limitations: list[tuple[str, str] | str] = [
         ("Greedy only. ", "Stochastic speculative sampling is not tested."),
-        ("Batch 1. ", "Serving throughput under batching is not measured."),
+        (
+            "Homogeneous batching. ",
+            "Batch scaling uses one prompt repeated per row, not ragged serving traffic.",
+        ),
         ("Sibling targets. ", "All three targets share one tokenizer; a different-family target is future work."),
     ]
     if has_distill:
@@ -1018,7 +1052,7 @@ def build(summary: dict[str, Any], out_pptx: Path, out_pdf: Path | None = None) 
         2.0,
         [
             ("Distillation. ", "A small target-generated LoRA budget tests whether per-target alignment closes the remaining gap."),
-            ("Serving. ", "Batched speculative decoding changes the verification economics; measure throughput, not only latency."),
+            ("Ragged serving. ", "Real traffic mixes prompt lengths; per-sequence accept lengths need masking and cache compaction."),
             ("Stochastic. ", "Add speculative sampling and report the quality–speed trade-off."),
         ],
         size=10.5,
@@ -1032,7 +1066,7 @@ def build(summary: dict[str, Any], out_pptx: Path, out_pdf: Path | None = None) 
         colw,
         2.0,
         [
-            ("Does batching change the gate? ", "Verification is cheaper per token in a batch, so the optimal K may move."),
+            ("Does batching change the gate? ", "Homogeneous batches keep the ratio flat; mixed lengths may not, so re-tune K per workload."),
             ("Can a different family transfer? ", "A compatible but non-identical tokenizer is the next stress test."),
             ("How much data closes the gap? ", "A target-specific adapter is the bonus experiment; the curve is the next measurement."),
         ],
@@ -1047,7 +1081,8 @@ def build(summary: dict[str, Any], out_pptx: Path, out_pdf: Path | None = None) 
         22.05,
         width - 0.7,
         0.55,
-        "Acceptance is not speedup.  Report both; gate first, and distil only if the remaining gap warrants it.",
+        "Acceptance is not speedup, and batching does not fix that.  "
+        "Report both; gate first, and distil only if the remaining gap warrants it.",
         15,
         bold=True,
         color=WHITE,

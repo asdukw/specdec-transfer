@@ -26,6 +26,22 @@ Generated on an NVIDIA A10 (24 GB) on 2026-12-15.
 - Best config: confidence gate τ = 0.7, acceptance 0.88–0.96
 - Wall-clock speedup: **0.62–0.66×** target-only (47 tok/s baseline → 31 tok/s best spec)
 
+## Batch scaling (general target, K = 4, same prompt repeated)
+
+| batch | target-only tok/s | speculative tok/s | speedup | acceptance |
+|---:|---:|---:|---:|---:|
+| 1 | 45.0 | 24.5 | 0.541 | 0.643 |
+| 2 | 86.7 | 47.5 | 0.552 | 0.657 |
+| 4 | 169.3 | 92.1 | 0.547 | 0.648 |
+| 8 | 329.2 | 184.2 | 0.565 | 0.661 |
+| 16 | 637.0 | 361.4 | 0.564 | 0.655 |
+| 32 | 1097.9 | 619.9 | 0.570 | 0.663 |
+
+Throughput scales 24× from batch 1 to 32, but the speedup ratio stays flat at 0.54–0.57×.
+Outputs remain token-identical to target-only greedy at every batch size. This is
+identical-prompt batching (a cost-scaling probe), not ragged serving traffic.
+Reproduce with `python scripts/batch_scaling.py --config config.local.yaml`.
+
 ## Reproduce
 
 ```bash

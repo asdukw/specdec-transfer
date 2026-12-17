@@ -1,0 +1,21 @@
+{
+  "meta": {
+    "target": "general (Qwen2.5-1.5B-Instruct)",
+    "draft": "Qwen2.5-0.5B-Instruct",
+    "k": 4,
+    "max_new_tokens": 128,
+    "repeats": 3,
+    "prompts": "2 per domain, 8 total",
+    "hardware": "NVIDIA A10 24GB, target fp32, draft bf16",
+    "protocol": "Identical-prompt batching: every row in a batch gets the same prompt, so all rows accept the same draft prefix and KV caches stay rectangular. This isolates per-token cost scaling, not serving throughput.",
+    "generated_at": "2026-12-17"
+  },
+  "by_batch": {
+    "1": {"base_tokens_per_s": 45.01, "spec_tokens_per_s": 24.46, "speedup": 0.5408, "acceptance": 0.6426, "identical": true},
+    "2": {"base_tokens_per_s": 86.7, "spec_tokens_per_s": 47.47, "speedup": 0.5522, "acceptance": 0.6568, "identical": true},
+    "4": {"base_tokens_per_s": 169.29, "spec_tokens_per_s": 92.05, "speedup": 0.5471, "acceptance": 0.6481, "identical": true},
+    "8": {"base_tokens_per_s": 329.21, "spec_tokens_per_s": 184.25, "speedup": 0.5646, "acceptance": 0.6608, "identical": true},
+    "16": {"base_tokens_per_s": 637.04, "spec_tokens_per_s": 361.4, "speedup": 0.5638, "acceptance": 0.655, "identical": true},
+    "32": {"base_tokens_per_s": 1097.91, "spec_tokens_per_s": 619.85, "speedup": 0.5698, "acceptance": 0.6632, "identical": true}
+  }
+}
